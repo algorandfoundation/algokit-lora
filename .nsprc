@@ -13,5 +13,20 @@
     "active": true,
     "expiry": "2027-03-01",
     "notes": "The application is a client-side SPA and does not use React Router SSR or hydration."
+  },
+  "1243066": {
+    "active": true,
+    "expiry": "2027-03-01",
+    "notes": "zod v3 (all versions <4.6.6 affected, fix requires zod v4 major migration). Validation runs client-side on user-entered form data; worst case is the user exhausting memory in their own browser tab."
+  },
+  "1251023": {
+    "active": true,
+    "expiry": "2027-03-01",
+    "notes": "React Router open redirect via redirect() paths. The app is a client-side SPA and does not use loader/action redirect(). Fix requires React Router v7 migration."
+  },
+  "1251043": {
+    "active": true,
+    "expiry": "2027-03-01",
+    "notes": "React Router ReDoS in matchPath/matchRoutes trailing-slash handling. Route patterns are static app-defined; impact limited to hanging the visiting user's own browser tab via a crafted URL. Fix requires React Router v7 migration."
   }
 }
