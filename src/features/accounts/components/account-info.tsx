@@ -17,8 +17,8 @@ import {
   accountMinBalanceLabel,
   accountNfdLabel,
   accountRekeyedToLabel,
-  accountSignatureTypeDescriptions,
   accountSignatureTypeLabel,
+  getAccountSignatureDescription,
 } from './labels'
 import { OpenJsonViewDialogButton } from '@/features/common/components/json-view-dialog-button'
 import { CopyButton } from '@/features/common/components/copy-button'
@@ -58,7 +58,7 @@ export function AccountInfo({ account }: Props) {
         ? [
             {
               dt: accountSignatureTypeLabel,
-              dd: accountSignatureTypeDescriptions[loadableSignatureType.data] ?? loadableSignatureType.data,
+              dd: getAccountSignatureDescription(loadableSignatureType.data),
             },
           ]
         : []),

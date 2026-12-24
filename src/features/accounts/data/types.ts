@@ -10,6 +10,12 @@ export type Address = string
  */
 export type AccountSignatureType = 'sig' | 'msig' | 'lsig' | 'pqsig'
 
+export type AccountSignature = {
+  type: AccountSignatureType
+  /** The signature scheme code, only present for the `pqsig` type */
+  scheme?: string
+}
+
 export type AppLocalState = Omit<
   algosdk.indexerModels.ApplicationLocalState,
   'getEncodingSchema' | 'toEncodingData' | 'closedOutAtRound' | 'deleted' | 'optedInAtRound' | 'schema'
