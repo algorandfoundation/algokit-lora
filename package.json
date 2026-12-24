@@ -132,6 +132,9 @@
     "vitest": "^4.1.11"
   },
   "overrides": {
+    "@commitlint/is-ignored": {
+      "semver": "^7.8.6"
+    },
     "@humanfs/node": "^0.16.8",
     "@rvf/set-get": "7.0.2",
     "bn.js@<4.12.3": "^4.12.3",
