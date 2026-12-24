@@ -1,3 +1,6 @@
+import { AccountSignature } from '../data/types'
+import { getSchemeName, isPostQuantumScheme } from '@/features/transactions/utils/pqsig-schemes'
+
 export const accountActivityLabel = 'Activity'
 export const accountAssetLabel = 'Assets'
 export const accountApplicationLabel = 'Applications'
@@ -31,9 +34,16 @@ export const accountApplicationsOptedInLabel = 'Opted applications'
 export const accountRekeyedToLabel = 'Rekeyed to'
 export const accountSignatureTypeLabel = 'Signature type'
 
-export const accountSignatureTypeDescriptions = {
+const accountSignatureTypeDescriptions = {
   sig: 'Ed25519',
   msig: 'Multisig',
   lsig: 'LogicSig',
-  pqsig: 'Post-Quantum',
+  pqsig: 'PQSig',
 } as const
+
+export const getAccountSignatureDescription = ({ type, scheme }: AccountSignature) => {
+  if (!scheme) {
+    return accountSignatureTypeDescriptions[type] ?? type
+  }
+  return isPostQuantumScheme(scheme) ? `Post-Quantum (${getSchemeName(scheme)})` : getSchemeName(scheme)
+}

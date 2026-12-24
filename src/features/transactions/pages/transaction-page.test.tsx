@@ -13,8 +13,9 @@ import { getByDescriptionTerm, queryByDescriptionTerm } from '@/tests/custom-que
 import { createStore } from 'jotai'
 import { base64ToBytes } from '@/utils/base64-to-bytes'
 import { transactionResultsAtom } from '../data'
+import { TransactionResult } from '../data/types'
 import { HttpError } from '@/tests/errors'
-import { logicsigLabel } from '../components/logicsig-details'
+import { logicsigArgsLabel, logicsigLabel, logicsigSaltLabel, logicsigSchemeLabel } from '../components/logicsig-details'
 import { createReadOnlyAtomAndTimestamp, createTimestamp } from '@/features/common/data'
 import {
   transactionVisualTableTabLabel,
@@ -338,11 +339,96 @@ describe('transaction-page', () => {
               container: component.container,
               items: [
                 { term: transactionTypeLabel, description: 'PaymentPQSig' },
-                { term: pqsigSchemeLabel, description: 'f1' },
+                { term: pqsigSchemeLabel, description: 'Falcon-1024 (f1)' },
                 { term: pqsigSaltLabel, description: '7' },
                 { term: pqsigPublicKeyLabel, description: 'hYkIN+Iyt2675q+XuYwoAzwR8B0P17WTUFGYn456E4o=' },
               ],
             })
+          })
+        }
+      )
+    })
+  })
+
+  describe.each([
+    { scheme: 'f5', badge: 'PQSig', description: 'Falcon-512 (f5)' },
+    { scheme: 'm4', badge: 'PQSig', description: 'ML-DSA-44 (m4)' },
+    { scheme: 'm6', badge: 'PQSig', description: 'ML-DSA-65 (m6)' },
+    { scheme: 'm8', badge: 'PQSig', description: 'ML-DSA-87 (m8)' },
+    { scheme: 'k1', badge: 'ECDSA secp256k1', description: 'ECDSA secp256k1 (k1)' },
+    { scheme: 'r1', badge: 'ECDSA secp256r1', description: 'ECDSA secp256r1 (r1)' },
+    { scheme: 'ed', badge: 'Salted Ed25519', description: 'Salted Ed25519 (ed)' },
+    { scheme: 'zz', badge: 'zz', description: 'zz' },
+  ])('when rendering a payment transaction signed with the $scheme scheme', ({ scheme, badge, description }) => {
+    const transaction = transactionResultMother.pqsig(scheme).build()
+
+    beforeEach(() => {
+      vi.mocked(useParams).mockImplementation(() => ({ transactionId: transaction.id }))
+    })
+
+    it('should name the scheme', () => {
+      const myStore = createStore()
+      myStore.set(transactionResultsAtom, new Map([[transaction.id, createReadOnlyAtomAndTimestamp(transaction)]]))
+
+      return executeComponentTest(
+        () => {
+          return render(<TransactionPage />, undefined, myStore)
+        },
+        async (component) => {
+          await waitFor(() => {
+            descriptionListAssertion({
+              container: component.container,
+              items: [
+                { term: transactionTypeLabel, description: `Payment${badge}` },
+                { term: pqsigSchemeLabel, description },
+              ],
+            })
+            expect(component.getByRole('heading', { name: badge === 'PQSig' ? 'PQSig' : 'Signature' })).toBeTruthy()
+          })
+        }
+      )
+    })
+  })
+
+  describe('when rendering a salted logicsig payment transaction', () => {
+    const renderTransaction = (transaction: TransactionResult) => {
+      vi.mocked(useParams).mockImplementation(() => ({ transactionId: transaction.id }))
+      const myStore = createStore()
+      myStore.set(transactionResultsAtom, new Map([[transaction.id, createReadOnlyAtomAndTimestamp(transaction)]]))
+      return render(<TransactionPage />, undefined, myStore)
+    }
+
+    it('should show the program and its arguments', () => {
+      // go-algorand encodes a nil argument as msgpack nil
+      const args = [new Uint8Array([1, 2, 3]), null as unknown as Uint8Array]
+
+      return executeComponentTest(
+        () => renderTransaction(transactionResultMother.saltedLogicsig(args).build()),
+        async (component) => {
+          await waitFor(() => {
+            descriptionListAssertion({
+              container: component.container,
+              items: [
+                { term: transactionTypeLabel, description: 'PaymentLogicSig' },
+                { term: logicsigSchemeLabel, description: 'Salted LogicSig (ls)' },
+                { term: logicsigSaltLabel, description: '3' },
+                { term: logicsigArgsLabel, description: 'AQID(empty)' },
+              ],
+            })
+            const tabList = component.getByRole('tablist', { name: logicsigLabel })
+            expect(getByRole(tabList.parentElement!, 'tabpanel', { name: base64ProgramTabLabel }).textContent).toBe('CIEBQw==')
+          })
+        }
+      )
+    })
+
+    it('should not show arguments when there are none', () => {
+      return executeComponentTest(
+        () => renderTransaction(transactionResultMother.saltedLogicsig().build()),
+        async (component) => {
+          await waitFor(() => {
+            expect(component.getByRole('tablist', { name: logicsigLabel })).toBeTruthy()
+            expect(component.queryByText(logicsigArgsLabel)).toBeNull()
           })
         }
       )

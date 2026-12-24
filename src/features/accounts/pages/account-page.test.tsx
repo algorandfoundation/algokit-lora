@@ -9,6 +9,7 @@ import { createStore } from 'jotai'
 import { descriptionListAssertion } from '@/tests/assertions/description-list-assertion'
 import { queryByDescriptionTerm } from '@/tests/custom-queries/get-description'
 import { accountResultsAtom, accountSignatureTypesAtom } from '../data'
+import { AccountSignature } from '../data/types'
 import {
   accountAddressLabel,
   accountBalanceLabel,
@@ -233,33 +234,45 @@ describe('account-page', () => {
     })
   })
 
-  describe('when rendering an account with a post-quantum signature type', () => {
-    const accountResult = accountResultMother['mainnet-DHMCHBN4W5MBO72C3L3ZP6GGJHQ4OR6SW2EP3VDEJ5VHT4MERQLCTVW6PU']().build()
+  describe.each([
+    { signature: { type: 'lsig' }, description: 'LogicSig' },
+    { signature: { type: 'pqsig', scheme: 'f1' }, description: 'Post-Quantum (Falcon-1024)' },
+    { signature: { type: 'pqsig', scheme: 'm4' }, description: 'Post-Quantum (ML-DSA-44)' },
+    { signature: { type: 'pqsig', scheme: 'k1' }, description: 'ECDSA secp256k1' },
+    { signature: { type: 'pqsig', scheme: 'ed' }, description: 'Salted Ed25519' },
+    { signature: { type: 'pqsig', scheme: 'ls' }, description: 'Salted LogicSig' },
+    { signature: { type: 'pqsig', scheme: 'zz' }, description: 'zz' },
+    { signature: { type: 'pqsig' }, description: 'PQSig' },
+  ] satisfies { signature: AccountSignature; description: string }[])(
+    'when rendering an account with the signature $signature',
+    ({ signature, description }) => {
+      const accountResult = accountResultMother['mainnet-DHMCHBN4W5MBO72C3L3ZP6GGJHQ4OR6SW2EP3VDEJ5VHT4MERQLCTVW6PU']().build()
 
-    it('should be rendered with the signature type', () => {
-      const myStore = createStore()
-      myStore.set(accountResultsAtom, new Map([[accountResult.address, createReadOnlyAtomAndTimestamp(accountResult)]]))
-      myStore.set(accountSignatureTypesAtom, new Map([[accountResult.address, createReadOnlyAtomAndTimestamp('pqsig' as const)]]))
+      it('should be rendered with the signature type', () => {
+        const myStore = createStore()
+        myStore.set(accountResultsAtom, new Map([[accountResult.address, createReadOnlyAtomAndTimestamp(accountResult)]]))
+        myStore.set(accountSignatureTypesAtom, new Map([[accountResult.address, createReadOnlyAtomAndTimestamp(signature)]]))
 
-      vi.mocked(useParams).mockImplementation(() => ({ address: accountResult.address }))
+        vi.mocked(useParams).mockImplementation(() => ({ address: accountResult.address }))
 
-      return executeComponentTest(
-        () => render(<AccountPage />, undefined, myStore),
-        async (component) => {
-          await waitFor(() => {
-            const informationCard = component.getByLabelText(accountInformationLabel)
-            descriptionListAssertion({
-              container: informationCard,
-              items: [
-                { term: accountAddressLabel, description: 'DHMCHBN4W5MBO72C3L3ZP6GGJHQ4OR6SW2EP3VDEJ5VHT4MERQLCTVW6PU' },
-                { term: accountSignatureTypeLabel, description: 'Post-Quantum' },
-              ],
+        return executeComponentTest(
+          () => render(<AccountPage />, undefined, myStore),
+          async (component) => {
+            await waitFor(() => {
+              const informationCard = component.getByLabelText(accountInformationLabel)
+              descriptionListAssertion({
+                container: informationCard,
+                items: [
+                  { term: accountAddressLabel, description: 'DHMCHBN4W5MBO72C3L3ZP6GGJHQ4OR6SW2EP3VDEJ5VHT4MERQLCTVW6PU' },
+                  { term: accountSignatureTypeLabel, description },
+                ],
+              })
             })
-          })
-        }
-      )
-    })
-  })
+          }
+        )
+      })
+    }
+  )
 
   describe('when rendering an account that becomes stale', () => {
     const accountResult = accountResultMother['mainnet-BIQXAK67KSCKN3EJXT4S3RVXUBFOLZ45IQOBTSOQWOSR4LLULBTD54S5IA']().build()
