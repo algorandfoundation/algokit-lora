@@ -126,8 +126,15 @@ export type Multisig = {
 export type Logicsig = {
   type: SignatureType.Logic
   logic: string
+  /** Set when the account's address is a salted hash of the program */
+  salted?: {
+    scheme: string
+    salt: number
+    args: string[]
+  }
 }
 
+/** A signature from the indexer's `pqsig` field. Not all of its schemes are post-quantum, see `isPostQuantumScheme` */
 export type Pqsig = {
   type: SignatureType.PostQuantum
   scheme: string

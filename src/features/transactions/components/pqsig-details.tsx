@@ -3,6 +3,7 @@ import { Card, CardContent } from '@/features/common/components/card'
 import { cn } from '@/features/common/utils'
 import { useMemo } from 'react'
 import { DescriptionList } from '@/features/common/components/description-list'
+import { getSchemeDescription, isPostQuantumScheme } from '../utils/pqsig-schemes'
 
 type PqsigProps = {
   signature: Pqsig
@@ -17,7 +18,7 @@ export function PqsigDetails({ signature }: PqsigProps) {
     () => [
       {
         dt: pqsigSchemeLabel,
-        dd: signature.scheme,
+        dd: getSchemeDescription(signature.scheme),
       },
       {
         dt: pqsigSaltLabel,
@@ -33,7 +34,7 @@ export function PqsigDetails({ signature }: PqsigProps) {
 
   return (
     <div className={cn('space-y-2')}>
-      <h3>PQSig</h3>
+      <h3>{isPostQuantumScheme(signature.scheme) ? 'PQSig' : 'Signature'}</h3>
       <Card>
         <CardContent className={cn('space-y-1')}>
           <DescriptionList items={pqsigItems} />

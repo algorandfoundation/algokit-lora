@@ -7,6 +7,7 @@ import algosdk from 'algosdk'
 import { isDefined } from '@/utils/is-defined'
 import { normaliseAlgoSdkData } from '@/utils/as-json'
 import { asJson } from '@/utils/as-json'
+import { logicsigScheme } from '../utils/pqsig-schemes'
 
 export const mapCommonTransactionProperties = (transactionResult: TransactionResult) => {
   invariant(transactionResult.confirmedRound !== undefined, 'confirmed-round is not set')
@@ -53,6 +54,18 @@ export const transformSignature = (signature?: TransactionSignature) => {
     } satisfies Logicsig
   }
 
+  if (signature?.pqsig?.scheme === logicsigScheme) {
+    return {
+      type: SignatureType.Logic,
+      logic: uint8ArrayToBase64(signature.pqsig.publicKey),
+      salted: {
+        scheme: signature.pqsig.scheme,
+        salt: signature.pqsig.salt ?? 0,
+        args: decodeSaltedLogicsigArgs(signature.pqsig.signature),
+      },
+    } satisfies Logicsig
+  }
+
   if (signature?.pqsig) {
     return {
       type: SignatureType.PostQuantum,
@@ -61,6 +74,15 @@ export const transformSignature = (signature?: TransactionSignature) => {
       publicKey: uint8ArrayToBase64(signature.pqsig.publicKey),
     } satisfies Pqsig
   }
+}
+
+// The arguments are a msgpack array, which is absent when there are none. A nil argument is encoded as msgpack nil.
+const decodeSaltedLogicsigArgs = (encodedArgs?: Uint8Array) => {
+  if (!encodedArgs?.length) {
+    return []
+  }
+  const args = algosdk.msgpackRawDecode(encodedArgs) as (Uint8Array | null)[]
+  return args.map((arg) => uint8ArrayToBase64(arg ?? new Uint8Array()))
 }
 
 export const asInnerTransactionId = (networkTransactionId: string, index: string): InnerTransactionId => {
