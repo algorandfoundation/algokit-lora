@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.6.0](https://github.com/algorandfoundation/algokit-lora/compare/v2.5.0...v2.6.0) (2026-12-24)
+
+### 🚀 Features
+
+* classify the fnet signature schemes on accounts and transactions ([#622](https://github.com/algorandfoundation/algokit-lora/issues/622)) ([df4c173](https://github.com/algorandfoundation/algokit-lora/commit/df4c1730a845f093b13868e1e2be1b12fd28ff11))
+
 ## [2.5.0](https://github.com/algorandfoundation/algokit-lora/compare/v2.4.1...v2.5.0) (2026-09-24)
 
 ### 🐛 Bug Fixes
