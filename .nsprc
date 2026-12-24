@@ -28,5 +28,10 @@
     "active": true,
     "expiry": "2027-03-01",
     "notes": "React Router ReDoS in matchPath/matchRoutes trailing-slash handling. Route patterns are static app-defined; impact limited to hanging the visiting user's own browser tab via a crafted URL. Fix requires React Router v7 migration."
+  },
+  "1254466": {
+    "active": true,
+    "expiry": "2027-03-01",
+    "notes": "postcss-selector-parser bundled in npm via @semantic-release/npm (dev dep). It can only be updated by npm, whose latest v11 still bundles the affected version. --ignore-dependencies-of npm misses it, as npm audit doesn't report its dependents. Only used by npm to parse its own query selectors."
   }
 }
